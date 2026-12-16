@@ -14,14 +14,18 @@ Windows PowerShell: `.\\mvnw.cmd -pl lab04 test`.
 
 Модуль независим от остальных лабораторных. Если нужны модели из предыдущей работы, перенесите и при необходимости адаптируйте только нужные классы в этот модуль. Начальная успешная сборка не является выполнением задания: создайте реализацию и собственные тесты по условию.
 
-## Что реализовано (вариант «Программная инженерия»)
+## Решение
 
-Подготовительная часть: `Book` (равенство по ISBN) и `BookTest`.
+Вариант: Программная инженерия.
 
-Основная часть:
+Логическое равенство:
 
-- `IssueId` — неизменяемый ключ; значимые поля `projectCode` и `number` используются и в `equals`, и в `hashCode`;
-- `ProjectTask` — минимальная модель значения;
-- `IssueRegistry` — композиция с `HashMap<IssueId, ProjectTask>`: `put` / `get` / `remove` / `containsKey` / `size`;
-- `IssueIdTest`, `IssueRegistryTest` — контракт ключа и операции;
-- `HashMapExperimentsTest` — коллизия с одинаковым `hashCode` и эксперимент с изменяемым ключом (только в тестах).
+| Класс | Поля в `equals`/`hashCode` |
+|---|---|
+| `Book` | `isbn` |
+| `IssueId` | `projectCode`, `number` |
+
+- `Book`, `IssueId`, `ProjectTask` неизменяемы (`final`-классы, `private final` поля, нет setter-ов).
+- `IssueRegistry` использует `HashMap<IssueId, ProjectTask>` через композицию.
+- Коллизия: `IssueId("Aa", 5)` и `IssueId("BB", 5)` имеют одинаковый `hashCode`, но не равны.
+- Изменяемый ключ существует только в `MutableKeyExperimentTest`.

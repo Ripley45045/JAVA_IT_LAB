@@ -3,16 +3,16 @@ package edu.course.lab04;
 import java.util.Objects;
 
 /**
- * Неизменяемая книга. Логическое равенство определяется только ISBN;
- * название в equals и hashCode не участвует.
+ * Неизменяемая книга. Логическое равенство определяет только ISBN:
+ * название не участвует ни в equals, ни в hashCode.
  */
 public final class Book {
     private final String isbn;
     private final String title;
 
     public Book(String isbn, String title) {
-        this.isbn = Objects.requireNonNull(isbn, "isbn");
-        this.title = Objects.requireNonNull(title, "title");
+        this.isbn = requireText(isbn, "isbn");
+        this.title = requireText(title, "title");
     }
 
     public String getIsbn() {
@@ -37,11 +37,18 @@ public final class Book {
 
     @Override
     public int hashCode() {
-        return isbn.hashCode();
+        return Objects.hash(isbn);
     }
 
     @Override
     public String toString() {
-        return "Book{isbn='" + isbn + "', title='" + title + "'}";
+        return "Book{isbn=" + isbn + ", title=" + title + "}";
+    }
+
+    private static String requireText(String value, String name) {
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException(name + " must not be null or blank");
+        }
+        return value;
     }
 }

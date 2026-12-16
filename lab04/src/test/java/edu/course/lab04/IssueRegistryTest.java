@@ -1,15 +1,20 @@
 package edu.course.lab04;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import org.junit.jupiter.api.Test;
+
 class IssueRegistryTest {
+
+    private static ProjectTask task(String id, String title) {
+        return new ProjectTask(id, title, TaskStatus.NEW, 4);
+    }
 
     @Test
     void newRegistryIsEmpty() {
@@ -17,82 +22,104 @@ class IssueRegistryTest {
     }
 
     @Test
-    void twoDifferentInstancesOfEqualKeyFindSameValue() {
+    void twoEqualKeyInstancesFindTheSameValue() {
         IssueRegistry registry = new IssueRegistry();
-        ProjectTask task = new ProjectTask("Prepare release", 8);
-        registry.put(new IssueId("LAB", 4), task);
+        ProjectTask task = task("T-1", "Release");
+        registry.put(new IssueId("PRJ", 1), task);
 
-        Optional<ProjectTask> found = registry.get(new IssueId("LAB", 4));
+        ProjectTask found = registry.get(new IssueId("PRJ", 1));
 
-        assertEquals(Optional.of(task), found);
+        assertSame(task, found);
     }
 
     @Test
     void putWithEqualKeyReplacesValueAndKeepsSize() {
         IssueRegistry registry = new IssueRegistry();
-        ProjectTask first = new ProjectTask("Old", 1);
-        ProjectTask second = new ProjectTask("New", 2);
+        ProjectTask first = task("T-1", "First");
+        ProjectTask second = task("T-1", "Second");
 
-        Optional<ProjectTask> previousFirst = registry.put(new IssueId("LAB", 4), first);
-        Optional<ProjectTask> previousSecond = registry.put(new IssueId("LAB", 4), second);
+        assertNull(registry.put(new IssueId("PRJ", 1), first));
+        ProjectTask previous = registry.put(new IssueId("PRJ", 1), second);
 
-        assertTrue(previousFirst.isEmpty());
-        assertEquals(Optional.of(first), previousSecond);
+        assertSame(first, previous);
         assertEquals(1, registry.size());
-        assertEquals(Optional.of(second), registry.get(new IssueId("LAB", 4)));
+        assertSame(second, registry.get(new IssueId("PRJ", 1)));
     }
 
     @Test
-    void getReturnsEmptyForMissingKey() {
-        assertTrue(new IssueRegistry().get(new IssueId("LAB", 1)).isEmpty());
+    void differentKeysAreStoredSeparately() {
+        IssueRegistry registry = new IssueRegistry();
+        registry.put(new IssueId("PRJ", 1), task("T-1", "A"));
+        registry.put(new IssueId("PRJ", 2), task("T-2", "B"));
+
+        assertEquals(2, registry.size());
+        assertEquals("A", registry.get(new IssueId("PRJ", 1)).getTitle());
+        assertEquals("B", registry.get(new IssueId("PRJ", 2)).getTitle());
+    }
+
+    @Test
+    void getReturnsNullForMissingKey() {
+        assertNull(new IssueRegistry().get(new IssueId("PRJ", 99)));
     }
 
     @Test
     void removeDeletesValueAndReturnsIt() {
         IssueRegistry registry = new IssueRegistry();
-        ProjectTask task = new ProjectTask("Task", 3);
-        registry.put(new IssueId("LAB", 1), task);
+        ProjectTask task = task("T-1", "A");
+        registry.put(new IssueId("PRJ", 1), task);
 
-        Optional<ProjectTask> removed = registry.remove(new IssueId("LAB", 1));
-
-        assertEquals(Optional.of(task), removed);
+        assertSame(task, registry.remove(new IssueId("PRJ", 1)));
         assertEquals(0, registry.size());
-        assertFalse(registry.containsKey(new IssueId("LAB", 1)));
+        assertNull(registry.get(new IssueId("PRJ", 1)));
     }
 
     @Test
-    void removeOfMissingKeyReturnsEmptyAndKeepsSize() {
+    void removeOfMissingKeyReturnsNullAndChangesNothing() {
         IssueRegistry registry = new IssueRegistry();
-        registry.put(new IssueId("LAB", 1), new ProjectTask("Task", 3));
+        registry.put(new IssueId("PRJ", 1), task("T-1", "A"));
 
-        assertTrue(registry.remove(new IssueId("LAB", 2)).isEmpty());
+        assertNull(registry.remove(new IssueId("PRJ", 2)));
         assertEquals(1, registry.size());
     }
 
     @Test
-    void containsKeyWorksForEqualKey() {
+    void containsKeyUsesLogicalEquality() {
         IssueRegistry registry = new IssueRegistry();
-        registry.put(new IssueId("LAB", 1), new ProjectTask("Task", 3));
+        registry.put(new IssueId("PRJ", 1), task("T-1", "A"));
 
-        assertTrue(registry.containsKey(new IssueId("LAB", 1)));
-        assertFalse(registry.containsKey(new IssueId("LAB", 2)));
+        assertTrue(registry.containsKey(new IssueId("PRJ", 1)));
+        assertFalse(registry.containsKey(new IssueId("PRJ", 2)));
     }
 
     @Test
-    void sizeCountsDistinctKeys() {
+    void rejectsNullKeyAndNullValue() {
         IssueRegistry registry = new IssueRegistry();
-        registry.put(new IssueId("LAB", 1), new ProjectTask("A", 1));
-        registry.put(new IssueId("LAB", 2), new ProjectTask("B", 1));
-        registry.put(new IssueId("APP", 1), new ProjectTask("C", 1));
 
-        assertEquals(3, registry.size());
+        assertThrows(IllegalArgumentException.class, () -> registry.put(null, task("T-1", "A")));
+        assertThrows(IllegalArgumentException.class, () -> registry.put(new IssueId("PRJ", 1), null));
+        assertThrows(IllegalArgumentException.class, () -> registry.get(null));
     }
 
+    /**
+     * Реальная коллизия: у строк "Aa" и "BB" одинаковый hashCode (2112),
+     * поэтому у IssueId("Aa", 5) и IssueId("BB", 5) совпадают хеш-коды,
+     * но ключи не равны.
+     */
     @Test
-    void putRejectsNulls() {
-        IssueRegistry registry = new IssueRegistry();
+    void unequalKeysWithSameHashCodeKeepDifferentValues() {
+        IssueId first = new IssueId("Aa", 5);
+        IssueId second = new IssueId("BB", 5);
+        assertEquals(first.hashCode(), second.hashCode());
+        assertNotEquals(first, second);
 
-        assertThrows(NullPointerException.class, () -> registry.put(null, new ProjectTask("A", 1)));
-        assertThrows(NullPointerException.class, () -> registry.put(new IssueId("LAB", 1), null));
+        IssueRegistry registry = new IssueRegistry();
+        ProjectTask a = task("T-1", "A");
+        ProjectTask b = task("T-2", "B");
+        registry.put(first, a);
+        registry.put(second, b);
+
+        assertEquals(2, registry.size());
+        assertSame(a, registry.get(new IssueId("Aa", 5)));
+        assertSame(b, registry.get(new IssueId("BB", 5)));
     }
 }

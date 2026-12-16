@@ -3,21 +3,19 @@ package edu.course.lab04;
 import java.util.Objects;
 
 /**
- * Неизменяемый ключ задачи: код проекта + номер.
- *
- * Значимые поля (и для equals, и для hashCode): projectCode и number.
- */
+ * Неизменяемый ключ задачи: код проекта + номер внутри проекта.
+*/
+
 public final class IssueId {
     private final String projectCode;
     private final int number;
 
     public IssueId(String projectCode, int number) {
-        Objects.requireNonNull(projectCode, "projectCode");
-        if (projectCode.isBlank()) {
-            throw new IllegalArgumentException("projectCode must not be blank");
+        if (projectCode == null || projectCode.isBlank()) {
+            throw new IllegalArgumentException("projectCode must not be null or blank");
         }
         if (number <= 0) {
-            throw new IllegalArgumentException("number must be positive: " + number);
+            throw new IllegalArgumentException("number must be positive");
         }
         this.projectCode = projectCode;
         this.number = number;

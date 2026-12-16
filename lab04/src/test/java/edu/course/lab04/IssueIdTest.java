@@ -1,56 +1,72 @@
 package edu.course.lab04;
 
-import org.junit.jupiter.api.Test;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
 
 class IssueIdTest {
 
     @Test
-    void equalKeysAreEqualAndHaveSameHashCode() {
-        IssueId first = new IssueId("LAB", 4);
-        IssueId second = new IssueId("LAB", 4);
+    void equalKeysFromDifferentInstances() {
+        IssueId a = new IssueId("PRJ", 7);
+        IssueId b = new IssueId("PRJ", 7);
 
-        assertEquals(first, second);
-        assertEquals(first.hashCode(), second.hashCode());
+        assertNotSame(a, b);
+        assertEquals(a, b);
     }
 
     @Test
-    void differentKeysAreNotEqual() {
-        assertNotEquals(new IssueId("LAB", 4), new IssueId("LAB", 5));
-        assertNotEquals(new IssueId("LAB", 4), new IssueId("APP", 4));
+    void equalKeysHaveEqualHashCodes() {
+        assertEquals(new IssueId("PRJ", 7).hashCode(), new IssueId("PRJ", 7).hashCode());
     }
 
     @Test
-    void equalsReturnsFalseForNull() {
-        assertFalse(new IssueId("LAB", 4).equals(null));
+    void differentNumberMeansDifferentKey() {
+        assertNotEquals(new IssueId("PRJ", 7), new IssueId("PRJ", 8));
     }
 
     @Test
-    void equalsReturnsFalseForObjectOfAnotherType() {
-        assertFalse(new IssueId("LAB", 4).equals("LAB-4"));
+    void differentProjectMeansDifferentKey() {
+        assertNotEquals(new IssueId("PRJ", 7), new IssueId("OTHER", 7));
     }
 
     @Test
-    void equalsIsReflexive() {
-        IssueId id = new IssueId("LAB", 4);
+    void equalsIsReflexiveSymmetricAndTransitive() {
+        IssueId a = new IssueId("PRJ", 1);
+        IssueId b = new IssueId("PRJ", 1);
+        IssueId c = new IssueId("PRJ", 1);
 
-        assertTrue(id.equals(id));
+        assertTrue(a.equals(a));
+        assertTrue(a.equals(b) && b.equals(a));
+        assertTrue(a.equals(b) && b.equals(c) && a.equals(c));
+    }
+
+    @Test
+    void comparisonWithNullReturnsFalse() {
+        assertFalse(new IssueId("PRJ", 1).equals(null));
+    }
+
+    @Test
+    void comparisonWithObjectOfAnotherTypeReturnsFalse() {
+        assertFalse(new IssueId("PRJ", 1).equals("PRJ-1"));
+        assertFalse(new IssueId("PRJ", 1).equals(Integer.valueOf(1)));
     }
 
     @Test
     void rejectsInvalidArguments() {
-        assertThrows(NullPointerException.class, () -> new IssueId(null, 1));
-        assertThrows(IllegalArgumentException.class, () -> new IssueId(" ", 1));
-        assertThrows(IllegalArgumentException.class, () -> new IssueId("LAB", 0));
+        assertThrows(IllegalArgumentException.class, () -> new IssueId(null, 1));
+        assertThrows(IllegalArgumentException.class, () -> new IssueId("  ", 1));
+        assertThrows(IllegalArgumentException.class, () -> new IssueId("PRJ", 0));
+        assertThrows(IllegalArgumentException.class, () -> new IssueId("PRJ", -5));
     }
 
     @Test
-    void toStringShowsProjectAndNumber() {
-        assertEquals("LAB-4", new IssueId("LAB", 4).toString());
+    void toStringShowsCodeAndNumber() {
+        assertEquals("PRJ-7", new IssueId("PRJ", 7).toString());
     }
 }

@@ -10,7 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Эксперименты: коллизии и изменяемый ключ. Ключи этого файла используются только в тестах. */
+/** Эксперименты: коллизии и изменяемый ключ. */
 class HashMapExperimentsTest {
 
     /** Тестовый ключ с намеренно одинаковым hashCode: равенство определяется только полем id. */
